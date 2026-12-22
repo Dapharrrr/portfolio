@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import SectionHeading from './SectionHeading';
 import somebuddyVideo from '../assets/somebuddy.mp4';
+import halfweekImage from '../assets/halfweek.webp';
+import explorateurImage from '../assets/explorateur.webp';
 
 const sakadoVideo = 'https://github.com/Dapharrrr/portfolio/releases/download/assets-v1/sakadoV2.mp4';
 
@@ -21,6 +23,13 @@ const VideoPreview = ({ src, onClick, portrait = false }) => (
   </button>
 );
 
+/* Capture d'écran : même place que la vidéo, sans interaction */
+const ImagePreview = ({ src, alt }) => (
+  <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-page lg:aspect-auto lg:min-h-[19.5rem]">
+    <img src={src} alt={alt} width="1680" height="1260" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
+  </div>
+);
+
 const PROJECTS = [
   {
     title: 'Application Sakado',
@@ -36,21 +45,29 @@ const PROJECTS = [
     video: somebuddyVideo,
   },
   {
-    title: 'AppHub',
-    github: 'https://github.com/Dapharrrr/apphub/tree/main',
+    title: 'Halfweek',
     badges: [{ label: 'En cours', accent: true }],
-    text: 'Conception d\'un espace de travail unifié et modulaire. Ce projet combine une architecture cœur robuste (authentification, base de données centralisée) avec un tableau de bord hautement personnalisable. L\'objectif est de permettre à l\'utilisateur de greffer et d\'organiser différentes mini-applications (gestionnaire de tâches, notes, flux d\'API externes) sur une seule interface fluide.',
+    text: 'Espace de travail pour les alternants\u00a0: un tableau de bord à composer, qui dit où l\'on est (école ou entreprise), quand on bascule et ce qu\'il faut rendre. Avec projets, journal, notes et documents. Next.js, Prisma, PostgreSQL.',
+    image: halfweekImage,
+    alt: 'Tableau de bord de Halfweek : rythme école / entreprise et prochaines échéances',
+  },
+  {
+    title: 'Explorateur',
+    badges: [{ label: 'Projet personnel' }],
+    text: 'Une autre façon de lire Wikipédia, plus confortable et reliée à six autres sources publiques. Chaque article ouvert devient une étoile, et le parcours dessine une constellation. Svelte et TypeScript, sans compte ni serveur.',
+    image: explorateurImage,
+    alt: 'Page d\'accueil d\'Explorateur : recherche, sujets proposés et article au hasard',
   },
   {
     title: 'Soft Skills Families',
     github: 'https://github.com/Dapharrrr/soft-skills-families',
     badges: [{ label: 'En cours', accent: true }],
-    text: 'Jeu de cartes physique en anglais inspiré des 7 familles, centré sur les soft skills. Les joueurs jouent avec de vraies cartes, et lorsqu\'une famille est complétée, l\'application web prend le relais : elle affiche une question bonus, et accorde un pouvoir spécial en cas de bonne réponse.',
+    text: 'Jeu de cartes physique en anglais inspiré des 7 familles, centré sur les soft skills. Les joueurs jouent avec de vraies cartes, et lorsqu\'une famille est complétée, l\'application web prend le relais\u00a0: elle affiche une question bonus, et accorde un pouvoir spécial en cas de bonne réponse.',
   },
 ];
 
-const withVideo = PROJECTS.filter((project) => project.video);
-const textOnly = PROJECTS.filter((project) => !project.video);
+const withPreview = PROJECTS.filter((project) => project.video || project.image);
+const textOnly = PROJECTS.filter((project) => !project.video && !project.image);
 
 const ProjectText = ({ project, className = '' }) => (
   <div className={`flex flex-col ${className}`.trim()}>
@@ -74,22 +91,22 @@ const Demos = () => {
       <SectionHeading id="demos" title="Démos & projets" />
 
       <div className="section-body space-y-4">
-        {/* Projets avec démo : carte large, la vidéo à gauche */}
-        {withVideo.map((project) => (
+        {/* Projets avec aperçu : carte large, la vidéo ou la capture à gauche */}
+        {withPreview.map((project) => (
           <article key={project.title} data-reveal className="card grid gap-2 p-3 lg:grid-cols-[1.25fr_1fr]">
-            <VideoPreview src={project.video} onClick={() => setActiveVideo(project.video)} portrait={project.portrait} />
+            {project.video
+              ? <VideoPreview src={project.video} onClick={() => setActiveVideo(project.video)} portrait={project.portrait} />
+              : <ImagePreview src={project.image} alt={project.alt} />}
             <ProjectText project={project} className="p-5 lg:p-7" />
           </article>
         ))}
 
-        {/* Projets sans démo : deux cartes côte à côte */}
-        <div className="grid gap-4 sm:grid-cols-2">
-          {textOnly.map((project) => (
-            <article key={project.title} data-reveal className="card">
-              <ProjectText project={project} className="p-7 sm:p-8" />
-            </article>
-          ))}
-        </div>
+        {/* Projets sans aperçu : le texte seul, sur toute la largeur */}
+        {textOnly.map((project) => (
+          <article key={project.title} data-reveal className="card">
+            <ProjectText project={project} className="p-7 sm:p-8" />
+          </article>
+        ))}
       </div>
 
       {activeVideo && (
