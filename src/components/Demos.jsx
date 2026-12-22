@@ -6,29 +6,29 @@ import explorateurImage from '../assets/explorateur.webp';
 
 const sakadoVideo = 'https://github.com/Dapharrrr/portfolio/releases/download/assets-v1/sakadoV2.mp4';
 
-/* Aperçu muet : un bouton lecture blanc posé sur la vidéo, rien d'autre */
-const VideoPreview = ({ src, onClick, portrait = false }) => (
-  <button
-    type="button"
-    aria-label="Lire la vidéo"
-    className={`group relative block h-full w-full cursor-pointer overflow-hidden rounded-2xl bg-page ${portrait ? 'min-h-[26rem]' : 'aspect-video lg:aspect-auto lg:min-h-[20rem]'}`}
-    onClick={onClick}
-  >
-    <video src={src} muted loop playsInline preload="metadata" className={`absolute inset-0 h-full w-full ${portrait ? 'object-contain' : 'object-cover'}`} />
-    <span className="absolute inset-0 grid place-items-center">
-      <span className="grid h-14 w-14 place-items-center rounded-full bg-white/90 text-[#111113] shadow-[var(--t-card-shadow)] transition-transform duration-300 group-hover:scale-110">
-        <svg className="ml-0.5 h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5v11a.5.5 0 0 0 .77.42l8.5-5.5a.5.5 0 0 0 0-.84l-8.5-5.5A.5.5 0 0 0 6 4.5Z" /></svg>
-      </span>
-    </span>
-  </button>
-);
+/* Aperçu : la vidéo muette avec un bouton lecture, ou la capture d'écran */
+const Preview = ({ project, onPlay, className = '' }) => {
+  const frame = `relative block w-full overflow-hidden rounded-2xl bg-page ${className}`;
 
-/* Capture d'écran : même place que la vidéo, sans interaction */
-const ImagePreview = ({ src, alt }) => (
-  <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-page lg:aspect-auto lg:min-h-[19.5rem]">
-    <img src={src} alt={alt} width="1680" height="1260" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
-  </div>
-);
+  if (project.image) {
+    return (
+      <div className={frame}>
+        <img src={project.image} alt={project.alt} width="1680" height="1260" loading="lazy" className="absolute inset-0 h-full w-full object-cover object-top" />
+      </div>
+    );
+  }
+
+  return (
+    <button type="button" aria-label={`Lire la vidéo : ${project.title}`} className={`group cursor-pointer ${frame}`} onClick={() => onPlay(project.video)}>
+      <video src={project.video} muted loop playsInline preload="metadata" className={`absolute inset-0 h-full w-full ${project.portrait ? 'object-contain' : 'object-cover'}`} />
+      <span className="absolute inset-0 grid place-items-center">
+        <span className="grid h-14 w-14 place-items-center rounded-full bg-white/90 text-[#111113] shadow-[var(--t-card-shadow)] transition-transform duration-300 group-hover:scale-110">
+          <svg className="ml-0.5 h-5 w-5" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5v11a.5.5 0 0 0 .77.42l8.5-5.5a.5.5 0 0 0 0-.84l-8.5-5.5A.5.5 0 0 0 6 4.5Z" /></svg>
+        </span>
+      </span>
+    </button>
+  );
+};
 
 const PROJECTS = [
   {
@@ -66,9 +66,6 @@ const PROJECTS = [
   },
 ];
 
-const withPreview = PROJECTS.filter((project) => project.video || project.image);
-const textOnly = PROJECTS.filter((project) => !project.video && !project.image);
-
 const ProjectText = ({ project, className = '' }) => (
   <div className={`flex flex-col ${className}`.trim()}>
     <p className="text-sm text-muted">{project.badges.map(({ label }) => label).join(' · ')}</p>
@@ -82,6 +79,29 @@ const ProjectText = ({ project, className = '' }) => (
   </div>
 );
 
+/* Mosaïque : Sakado en hauteur à gauche, les autres en cartes autour */
+const Mosaic = ({ onPlay }) => {
+  const [sakado, generator, halfweek, explorateur, families] = PROJECTS;
+  const cards = [
+    { project: sakado, card: 'md:row-span-2', preview: 'min-h-[28rem] flex-1' },
+    { project: halfweek, preview: 'aspect-[16/10]' },
+    { project: explorateur, preview: 'aspect-[16/10]' },
+    { project: generator, preview: 'aspect-[16/10]' },
+    { project: families, card: 'justify-end' },
+  ];
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      {cards.map(({ project, card = '', preview }) => (
+        <article key={project.title} data-reveal className={`card flex flex-col p-3 ${card}`.trim()}>
+          {preview && <Preview project={project} onPlay={onPlay} className={preview} />}
+          <ProjectText project={project} className="p-4 pt-6" />
+        </article>
+      ))}
+    </div>
+  );
+};
+
 const Demos = () => {
   const [activeVideo, setActiveVideo] = useState(null);
   const closeVideo = () => setActiveVideo(null);
@@ -90,23 +110,8 @@ const Demos = () => {
     <section id="demos" className="section">
       <SectionHeading id="demos" title="Démos & projets" />
 
-      <div className="section-body space-y-4">
-        {/* Projets avec aperçu : carte large, la vidéo ou la capture à gauche */}
-        {withPreview.map((project) => (
-          <article key={project.title} data-reveal className="card grid gap-2 p-3 lg:grid-cols-[1.25fr_1fr]">
-            {project.video
-              ? <VideoPreview src={project.video} onClick={() => setActiveVideo(project.video)} portrait={project.portrait} />
-              : <ImagePreview src={project.image} alt={project.alt} />}
-            <ProjectText project={project} className="p-5 lg:p-7" />
-          </article>
-        ))}
-
-        {/* Projets sans aperçu : le texte seul, sur toute la largeur */}
-        {textOnly.map((project) => (
-          <article key={project.title} data-reveal className="card">
-            <ProjectText project={project} className="p-7 sm:p-8" />
-          </article>
-        ))}
+      <div className="section-body">
+        <Mosaic onPlay={setActiveVideo} />
       </div>
 
       {activeVideo && (

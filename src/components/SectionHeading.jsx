@@ -1,7 +1,7 @@
 import { WAYPOINTS } from '../itinerary';
 
 /**
- * En-tête de section, dans la colonne de gauche : le numéro d'étape puis le
+ * En-tête de section, au-dessus du contenu : le numéro d'étape puis le
  * titre. Le numéro porte `data-waypoint`, que la nav lit pour savoir où l'on
  * en est.
  */
@@ -10,10 +10,8 @@ const SectionHeading = ({ id, title }) => {
 
   return (
     <div className="section-head">
-      <div className="lg:sticky lg:top-28">
-        <span data-waypoint={id} className="font-mono text-xs text-accent tabular-nums">{number}</span>
-        <h2 className="mt-2 text-2xl font-medium tracking-[-0.02em] text-ink">{title}</h2>
-      </div>
+      <span data-waypoint={id} className="font-mono text-xs text-accent tabular-nums">{number}</span>
+      <h2 className="mt-3 text-[clamp(1.9rem,4vw,2.75rem)] font-medium leading-tight tracking-[-0.03em] text-ink">{title}</h2>
     </div>
   );
 };

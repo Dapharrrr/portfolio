@@ -26,22 +26,19 @@
   margin-left: calc(50% - 50vw);
 }
 
-/* Section : le numéro et le titre à gauche, le contenu à droite */
+/* Section : le numéro et le titre au-dessus, le contenu sur toute la largeur */
 .section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2.5rem;
-  padding: 7rem 0;
+  padding: 5rem 0;
 }
 
 @media (min-width: 64rem) {
   .section {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: 2rem;
-    padding: 9rem 0;
+    gap: 3rem;
+    padding: 6.5rem 0;
   }
-
-  .section-head { grid-column: span 3; }
-  .section-body { grid-column: span 9; }
 }
 
 /* Massif du Hero : deux aplats sans contour, fondus dans la page vers le bas */

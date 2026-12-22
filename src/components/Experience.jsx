@@ -66,7 +66,7 @@ const Experience = () => (
             <p className="mt-1 text-sm text-muted">
               {[step.kicker, kind, step.team].filter(Boolean).join(' · ')}
             </p>
-            <div className="mt-6 max-w-2xl space-y-3 leading-relaxed text-body">
+            <div className="mt-6 grid gap-x-10 gap-y-3 leading-relaxed md:grid-cols-2 text-body">
               {step.lines.map((line) => <p key={line}>{line}</p>)}
             </div>
           </li>
